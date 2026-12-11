@@ -4568,122 +4568,118 @@ Every field has a standard domain-specific prefix.
 _biomol_residues
 ~~~~~~~~~~~~~~~~
 
-- **Description**: For each residue in the system there is a dictionary that describes this residue. Residues are groups of related atoms (e.g. an aminoacid).
-  Databases are allowed to add more properties as long as the properties are prefixed with the database specific prefix.
-- **Type**: list of dictionaries with the properties:
-   - :property:`name`: string (REQUIRED)
-   - :property:`number`: integer (REQUIRED)
-   - :property:`icode`: string or null (REQUIRED)
-   - :property:`chain`: string (OPTIONAL)
+- **Description**: A list of dictionaries, each describing one residue of the structure.
+  Residues are groups of related atoms (e.g., an amino acid or a nucleotide).
+  Databases MAY add more keys to the dictionaries as long as the keys are prefixed with the database-specific prefix.
+- **Type**: list of dictionaries with keys:
+
+  - :property:`name`: string (REQUIRED)
+  - :property:`number`: integer (REQUIRED)
+  - :property:`icode`: string or null (REQUIRED)
+  - :property:`chain`: string (OPTIONAL)
+
 - **Requirements/Conventions**:
-   - **Query**:  Support for queries on this property is OPTIONAL.
-     If supported, only a subset of the filter features MAY be supported.
-   - **name**: The residue name
-   - **number**: The residue number according to source notation.
-   - **icode**: The residue insertion code. It MUST NOT be longer than 1 character. It MAY be null.
-   - **chain**: The chain number this residue belongs to.
-   - Values in :property:`chain` SHOULD be in capital letters.
-   - Values in :property:`chain` SHOULD NOT be longer than 1 character when the number of chains is not greater than the number of letters in English alphabet (26).
-   - All :property:`name` and :property:`icode` values SHOULD be in capital letters.
+
+  - **Query**: Support for queries on this property is OPTIONAL.
+    If supported, only a subset of the filter features MAY be supported.
+  - Each list member MUST be a dictionary with the following keys:
+
+    - **name**: REQUIRED; the name of the residue (e.g., :val:`"ALA"`).
+      It SHOULD be in capital letters.
+    - **number**: REQUIRED; the number of the residue, as given by the source of the data.
+    - **icode**: REQUIRED; the insertion code of the residue, or :val:`null` if it has none.
+      It MUST NOT be longer than 1 character and it SHOULD be a capital letter.
+    - **chain**: OPTIONAL; the identifier of the chain the residue belongs to (e.g., :val:`"A"`).
+      It SHOULD be in capital letters.
+      It SHOULD NOT be longer than 1 character when the structure has no more than 26 chains (the number of letters in the English alphabet).
+      If the key is missing or its value is :val:`null`, the chain of the residue is unknown, e.g., because the source of the data does not assign residues to chains.
 
 - **Examples**:
 
-.. code:: jsonc
-  {
-    "_biomol_residues":[
+  .. code:: jsonc
+
       {
-        "name": "PHE",
-	"number": 17,
-	"icode": null,
-        "chain": "A"
-      },
-      {
-        "name": "ASP",
-	"number": 18,
-	"icode": null,
-        "chain": "A"
-      },
-      {
-        "name": "LEU",
-	"number": 18,
-        "icode": "A",
-        "chain": "A"
-      },
-    ]
-  }
-  
+        "_biomol_residues": [
+          {"name": "PHE", "number": 17, "icode": null, "chain": "A"},
+          {"name": "ASP", "number": 18, "icode": null, "chain": "A"},
+          {"name": "LEU", "number": 18, "icode": "A", "chain": "A"}
+        ]
+      }
+
 _biomol_residues_at_sites
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- **Description**: Index of the residues at each site (where values for sites are specified with the same order of the property `cartesian_site_positions`_).
-  The properties of the residues are found in the property `_biomol_residues`_.
+- **Description**: The index of the residue of each site, where the sites are in the same order as in the property `cartesian_site_positions`_.
+  The residues are described in the property `_biomol_residues`_.
 - **Type**: list of integers.
 - **Requirements/Conventions**:
+
   - **Support**: MUST be supported when `_biomol_residues`_ is present as well, i.e., MUST NOT be :val:`null`.
   - **Query**: Support for queries on this property is OPTIONAL.
     If supported, filters MAY support only a subset of comparison operators.
-  - The number of values MUST be equal to :property: `nsites`, i.e. the number of sites in the structure.
-  - Each value in the `_biomol_residues_at_sites`_ list MUST correspond to  the index of one the dictionaries in the `_biomol_residues`_ list.
+  - The number of values MUST be equal to :property:`nsites`, i.e., the number of sites in the structure.
+  - Each value MUST be the index, starting at 0, of a dictionary in the `_biomol_residues`_ list.
 
 - **Examples**:
 
-  - :val:`[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1, ... ]` indicates that the first 8 sites belong to the first residue in the the `residues`_ list, while the 9 following atoms belong to the second residue.
+  - :val:`[0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...]` indicates that the first 8 sites belong to the first residue in the `_biomol_residues`_ list, while the 9 following sites belong to the second residue.
 
 _biomol_site_sequences
 ~~~~~~~~~~~~~~~~~~~~~~
 
-- **Description**: A list of dictionaries, each representing a linear segment of covalently-linked standard or modified amino acids or nucleotides having atoms with coordinates in sites. 
-  The elements in the `_biomol_site_sequences`_ list are unordered.
-  Each dictionary in the list holds two keys: sequence and type. The sequence is a string of one-letter codes identifying each amino acid or nucleotide as defined by the `mmCIF standard <https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Items/_entity_poly.pdbx_seq_one_letter_code.html>`__.
-  The type is a string defining what kind of monomers are in the sequence.
-    Accepted values are "polypeptide" for amino acids, "polydeoxyribonucleotide"  for deoxyribonucleotides and "polyribonucleotide" for ribonucleotides, according to the `mmCIF standard <https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Items/_pdbx_reference_linked_entity.link_to_entity_type.html>`__.
-- **Type**: list of dictionaries with the properties:
-   - :property:`sequence`: string (REQUIRED)
-   - :property:`type`: string (REQUIRED)
+- **Description**: A list of dictionaries, each representing a linear segment of covalently-linked standard or modified amino acids or nucleotides having atoms with coordinates in sites.
+  The elements in the list are unordered.
+- **Type**: list of dictionaries with keys:
+
+  - :property:`sequence`: string (REQUIRED)
+  - :property:`type`: string (REQUIRED)
+
 - **Requirements/Conventions**:
-   - **Query**:  Queries on this property SHOULD be supported.
-   - **sequence**: A string with a letter for each residue in the sequence. Letters SHOULD be capital letters.
-   - **type**: The type of a sequence is defined by the type of its residues (e.g. "polypeptide").
+
+  - **Query**: Support for queries on this property is OPTIONAL, but it SHOULD be supported.
+  - Each list member MUST be a dictionary with the following keys:
+
+    - **sequence**: REQUIRED; a string with one capital letter for each residue in the segment, as defined for the canonical sequence of the `mmCIF standard <https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Items/_entity_poly.pdbx_seq_one_letter_code_can.html>`__.
+      That is, modified residues are represented by the letter of the standard residue they derive from, and residues without a standard parent by :val:`"X"`.
+    - **type**: REQUIRED; the kind of monomers in the segment.
+      MUST be one of :val:`"polypeptide"` for amino acids, :val:`"polydeoxyribonucleotide"` for deoxyribonucleotides and :val:`"polyribonucleotide"` for ribonucleotides, as defined by the `mmCIF standard <https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v50.dic/Items/_pdbx_reference_linked_entity.link_to_entity_type.html>`__.
 
 - **Examples**:
 
-.. code:: jsonc
-  {
-    "_biomol_site_sequences":[
+  .. code:: jsonc
+
       {
-        sequence: 'MSHHWGYG',
-        type: 'polypeptide'
-      },
-      {
-        sequence: '(DG)(DA)(DT)(DT)(DA)(DC)(DA)',
-        type: 'polydeoxyribonucleotide'
+        "_biomol_site_sequences": [
+          {"sequence": "MSHHWGYG", "type": "polypeptide"},
+          {"sequence": "GATTACA", "type": "polydeoxyribonucleotide"}
+        ]
       }
-    ]
-  }
-  
+
 _biomol_full_sequences
 ~~~~~~~~~~~~~~~~~~~~~~
 
-- **Description**: A list of dictionaries, each representing a linear segment of covalently-linked standard or modified amino acids or nucleotides including residues without coordinates in sites.
-  The elements in the `_biomol_full_sequences`_ list are unordered.
-  Each element in the list is a dictionary, with the same schema defined for `_biomol_site_sequences`_.
+- **Description**: A list of dictionaries, each representing a linear segment of covalently-linked standard or modified amino acids or nucleotides, including the residues without coordinates in sites.
+  The elements in the list are unordered.
+- **Type**: list of dictionaries with keys:
+
+  - :property:`sequence`: string (REQUIRED)
+  - :property:`type`: string (REQUIRED)
+
+- **Requirements/Conventions**:
+
+  - **Query**: Support for queries on this property is OPTIONAL, but it SHOULD be supported.
+  - The keys of the dictionaries follow the same conventions as in `_biomol_site_sequences`_.
 
 - **Examples**:
 
-.. code:: jsonc
-  {
-    "_biomol_full_sequences":[
-      {
-        sequence: 'MSHHWGYG',
-        type: 'polypeptide'
-      },
-      {
-        sequence: 'GATTACA',
-        type: 'polydeoxyribonucleotide'
-      }
-    ]
-  }
+  .. code:: jsonc
 
+      {
+        "_biomol_full_sequences": [
+          {"sequence": "GSHMSHHWGYGKHNG", "type": "polypeptide"},
+          {"sequence": "GATTACA", "type": "polydeoxyribonucleotide"}
+        ]
+      }
 
 The Filter Language EBNF Grammar
 --------------------------------
