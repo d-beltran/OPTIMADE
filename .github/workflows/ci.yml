@@ -15,13 +15,18 @@ jobs:
     timeout-minutes: 5
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Set up Python 3.8
-      uses: actions/setup-python@v1
+    - uses: actions/checkout@v7
       with:
-        python-version: 3.8
+        submodules: true
+
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.13'
+
     - name: Install dependencies
-      run: pip install pre-commit==2.8.2
+      run: pip install pre-commit~=4.1
+
     - name: Run pre-commit tests
       run: pre-commit run --all-files
 
@@ -30,11 +35,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-    - uses: actions/checkout@v2
-    - name: Set up JDK
-      uses: actions/setup-java@v1
+    - uses: actions/checkout@v7
       with:
-        java-version: 1.8
+        submodules: true
+    - run: sudo apt install subversion
+    - name: Set up JDK
+      uses: actions/setup-java@v5
+      with:
+        distribution: 'temurin'
+        java-version: 8
     - run: make audit_grammars
 
   audit-authors:
@@ -42,7 +51,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
+      with:
+        submodules: true
     - run: make audit_authors
 
   audit-spelling:
@@ -50,13 +61,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
+      with:
+        submodules: true
     - run: make audit_spelling
 
-  audit-schemas:
-    name: Audit OpenAPI schemas with swagger validator
+  schema-validation:
+    name: Audit the schemas provided with the specification
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-    - uses: actions/checkout@v2
-    - run: make audit_schemas
+    - uses: actions/checkout@v7
+      with:
+        submodules: true
+
+    # The pinned requirements have no wheels (or PyO3 support) beyond Python 3.12
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+
+    - name: Install dependencies
+      run: pip install -r dependencies/submodules/optimade-property-tools/requirements.txt
+
+    - name: Validate schemas
+      run: make schemas
